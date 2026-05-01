@@ -16,7 +16,7 @@ class UserController extends BaseController {
       
       return this.successResponse(
         res, 
-        'Users retrieved successfully', 
+        'Users retrieved successful', 
         responseData, 
         200
       );
