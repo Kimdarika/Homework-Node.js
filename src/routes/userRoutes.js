@@ -1,5 +1,5 @@
-﻿import { Router } from 'express';
-import UserController from '../controllers/userController.js';
+const { Router } = require('express');
+const UserController = require('../controllers/UserController');
 
 const router = Router();
 const userController = new UserController();
@@ -10,4 +10,4 @@ router.post('/', (req, res) => userController.createUser(req, res));
 router.put('/:id', (req, res) => userController.updateUser(req, res));
 router.delete('/:id', (req, res) => userController.deleteUser(req, res));
 
-export default router;
+module.exports = router;

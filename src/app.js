@@ -1,18 +1,27 @@
-﻿import express from 'express';
-import dotenv from 'dotenv';
-import userRoutes from './routes/userRoutes.js';
-import Database from './config/db.js';
+const express = require('express');
+require('dotenv').config();
 
-dotenv.config();
+const userRoutes = require('./routes/userRoutes');
+const productRoutes = require('./routes/productRoutes');
+const { initializeDatabase, pingDatabase } = require('./config/dbInit');
 
 const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.get('/health', async (req, res) => {
+  try {
+    await pingDatabase();
+    res.json({ ok: true, database: 'connected' });
+  } catch (error) {
+    res.status(500).json({ ok: false, database: 'disconnected', error: error.message });
+  }
+});
+
 app.get('/', (req, res) => {
   res.json({
-    message: '✅ User API with MySQL',
+    message: 'User/Product API with MySQL',
     version: '1.0.0',
     database: 'MySQL',
     endpoints: {
@@ -20,12 +29,18 @@ app.get('/', (req, res) => {
       getUserById: 'GET /api/users/:id',
       createUser: 'POST /api/users',
       updateUser: 'PUT /api/users/:id',
-      deleteUser: 'DELETE /api/users/:id'
+      deleteUser: 'DELETE /api/users/:id',
+      getAllProducts: 'GET /api/products',
+      getProductById: 'GET /api/products/:id',
+      createProduct: 'POST /api/products',
+      updateProduct: 'PUT /api/products/:id',
+      deleteProduct: 'DELETE /api/products/:id'
     }
   });
 });
 
 app.use('/api/users', userRoutes);
+app.use('/api/products', productRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err.stack);
@@ -47,19 +62,18 @@ const PORT = process.env.PORT || 3000;
 
 const startServer = async () => {
   try {
-    await Database.initialize();
-    
+    await initializeDatabase();
     app.listen(PORT, () => {
-      console.log(`\n🚀 Server running on http://localhost:${PORT}`);
-      console.log(`📝 API Docs: http://localhost:${PORT}`);
-      console.log(`💾 Database: MySQL on port ${process.env.DB_PORT || 3307}\n`);
+      console.log(`\nServer running on http://localhost:${PORT}`);
+      console.log(`API Docs: http://localhost:${PORT}`);
+      console.log(`Database: MySQL (db: ${process.env.DB_NAME || 'user_db'})\n`);
     });
   } catch (error) {
-    console.error('❌ Failed to start server:', error.message);
+    console.error('Failed to start server:', error.message);
     process.exit(1);
   }
 };
 
 startServer();
 
-export default app;
+module.exports = app;

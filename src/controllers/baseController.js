@@ -1,18 +1,18 @@
 class BaseController {
-    successResponse(res, message, data = null, statusCode = 200) {
-        return res.status(statusCode).json({
-            success: true,
-            message,
-            data
-        });
-    }
+  successResponse(res, message, data = null, statusCode = 200) {
+    return res.status(statusCode).json({
+      success: true,
+      message,
+      data
+    });
+  }
 
-    errorResponse(res, message, statusCode = 500) {
-        return res.status(statusCode).json({
-            success: false,
-            message: message
-        });
-    }
+  errorResponse(res, message, statusCode = 500) {
+    return res.status(statusCode).json({
+      success: false,
+      message
+    });
+  }
 }
 
-export default BaseController;
+module.exports = BaseController;
